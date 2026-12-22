@@ -1,15 +1,17 @@
 # To-do
 
-Status of the project: alpha, phase 1 done. Items marked **[to measure]** need a test with real accounts before anyone can say how kiro-cli behaves.
+Status of the project: alpha, phases 1 and 2 done (0.2.0, on [PyPI](https://pypi.org/project/kiro-swap/)). Items marked **[to measure]** need a test with real accounts before anyone can say how kiro-cli behaves.
 
 ## Phase 2: react to exhausted credits
 
-- [ ] `kswap run -- COMMAND`: run a command, detect `UsageLimitReachedError` (exit code 1 on kiro-cli 3.13.0), switch to the best account and run it again.
-- [ ] `kswap auto`: switch by itself when the active account is exhausted or below a threshold.
-- [ ] `kswap threshold`: set the credit level that triggers `auto`.
-- [ ] `kswap map` / `kswap unmap`: parity with cswap (to be specified against cswap's behavior).
-- [ ] **[to measure]** How to resume the interrupted work in kiro-cli after a switch (a session id? `--resume`?). Needed for `run` to continue instead of restart.
+- [x] `kswap auto`: switches by itself when the active account is exhausted or at its limit.
+- [x] `kswap threshold`: the credit level that triggers `auto`.
+- [x] `kswap run [ACCOUNT] -- ARGS`: run kiro-cli as one account, in that process only (**experimental**).
+- [x] `kswap map` / `kswap unmap`: the account `run` uses in a directory (**experimental**).
+- [ ] Run a command again on another account when it fails with `UsageLimitReachedError` (today: the script in [Using kswap with other tools](Using-with-other-tools)).
+- [ ] **[to measure]** How to resume the interrupted work in kiro-cli after a switch (a session id? `--resume`?).
 - [ ] **[to measure]** Does a running `kiro-cli acp` re-read the token after a switch, or does it need a restart?
+- [ ] **[to measure]** The experimental points of `run` with real accounts ([list](https://github.com/lacerdaguilherme/kiro-swap#experimental-run-map-and-unmap)).
 
 ## Later phases
 
@@ -23,7 +25,8 @@ Status of the project: alpha, phase 1 done. Items marked **[to measure]** need a
 - [ ] **Windows port.** Today the code imports `fcntl` and uses `os.geteuid`, `signal.SIGHUP`, `O_NOFOLLOW` and `/proc`. Needs a lock without `fcntl`, no `SIGHUP`, another way to refuse symlinks and to list processes, and the real location of kiro-cli's data on Windows **[to measure]**.
 - [ ] **macOS.** Confirm where kiro-cli keeps its data **[to measure]**; find a running kiro-cli without `/proc` (for example with `ps`).
 - [ ] Test on WSL.
-- [ ] Test with Python 3.13 and later.
+- [x] Test with Python 3.13 (CI).
+- [ ] Test with Python 3.14 and later.
 
 ## Accounts and logins
 
@@ -41,9 +44,10 @@ Status of the project: alpha, phase 1 done. Items marked **[to measure]** need a
 
 ## Project
 
-- [ ] CI on GitHub Actions: tests on every pull request (Linux, Python 3.12 and 3.13).
-- [ ] Publish to PyPI, so `uv tool install kiro-swap` works.
-- [ ] Changelog and tagged releases.
+- [x] CI on GitHub Actions: tests on every pull request (Linux, Python 3.12 and 3.13).
+- [x] Publish to PyPI, so `uv tool install kiro-swap` works.
+- [x] Tagged releases (a `v*` tag publishes to PyPI and GitHub).
+- [ ] Changelog.
 - [ ] Document the `export` file format and the `--json` schema (`schemaVersion: 1`) as a stable contract.
 - [ ] Shell completion.
 - [ ] Contribution guide and issue templates.
@@ -52,16 +56,18 @@ Status of the project: alpha, phase 1 done. Items marked **[to measure]** need a
 
 # Português
 
-Estado do projeto: alfa, fase 1 pronta. Os itens **[a medir]** precisam de um teste com contas reais antes de dizermos como o kiro-cli se comporta.
+Estado do projeto: alfa, fases 1 e 2 prontas (0.2.0, no [PyPI](https://pypi.org/project/kiro-swap/)). Os itens **[a medir]** precisam de um teste com contas reais antes de dizermos como o kiro-cli se comporta.
 
 ## Fase 2: reagir ao crédito esgotado
 
-- [ ] `kswap run -- COMANDO`: roda o comando, detecta `UsageLimitReachedError` (código de saída 1 no kiro-cli 3.13.0), troca para a melhor conta e roda de novo.
-- [ ] `kswap auto`: troca sozinho quando a conta ativa esgota ou fica abaixo de um limite.
-- [ ] `kswap threshold`: define o nível de crédito que dispara o `auto`.
-- [ ] `kswap map` / `kswap unmap`: paridade com o cswap (a especificar em cima do comportamento dele).
-- [ ] **[a medir]** Como retomar o trabalho interrompido no kiro-cli depois da troca (id de sessão? `--resume`?). O `run` precisa disso para continuar em vez de recomeçar.
+- [x] `kswap auto`: troca sozinho quando a conta ativa esgota ou chega ao limite.
+- [x] `kswap threshold`: o nível de crédito que dispara o `auto`.
+- [x] `kswap run [CONTA] -- ARGS`: roda o kiro-cli como uma conta, só naquele processo (**experimental**).
+- [x] `kswap map` / `kswap unmap`: a conta que o `run` usa em um diretório (**experimental**).
+- [ ] Rodar o comando de novo em outra conta quando ele falha com `UsageLimitReachedError` (hoje: o script de [Usando o kswap com outras ferramentas](Using-with-other-tools)).
+- [ ] **[a medir]** Como retomar o trabalho interrompido no kiro-cli depois da troca (id de sessão? `--resume`?).
 - [ ] **[a medir]** Um `kiro-cli acp` aberto relê o token depois da troca, ou precisa reiniciar?
+- [ ] **[a medir]** Os pontos experimentais do `run` com contas reais ([lista](https://github.com/lacerdaguilherme/kiro-swap/blob/main/README.pt-BR.md#experimental-run-map-e-unmap)).
 
 ## Fases seguintes
 
@@ -75,7 +81,8 @@ Estado do projeto: alfa, fase 1 pronta. Os itens **[a medir]** precisam de um te
 - [ ] **Port para Windows.** Hoje o código importa `fcntl` e usa `os.geteuid`, `signal.SIGHUP`, `O_NOFOLLOW` e `/proc`. Precisa de lock sem `fcntl`, sem `SIGHUP`, outra forma de recusar symlink e de listar processos, e do local real dos dados do kiro-cli no Windows **[a medir]**.
 - [ ] **macOS.** Confirmar onde o kiro-cli guarda os dados **[a medir]**; achar um kiro-cli em execução sem `/proc` (por exemplo com `ps`).
 - [ ] Testar no WSL.
-- [ ] Testar com Python 3.13 em diante.
+- [x] Testar com Python 3.13 (CI).
+- [ ] Testar com Python 3.14 em diante.
 
 ## Contas e logins
 
@@ -93,9 +100,10 @@ Estado do projeto: alfa, fase 1 pronta. Os itens **[a medir]** precisam de um te
 
 ## Projeto
 
-- [ ] CI no GitHub Actions: testes em todo pull request (Linux, Python 3.12 e 3.13).
-- [ ] Publicar no PyPI, para `uv tool install kiro-swap` funcionar.
-- [ ] Changelog e releases com tag.
+- [x] CI no GitHub Actions: testes em todo pull request (Linux, Python 3.12 e 3.13).
+- [x] Publicar no PyPI, para `uv tool install kiro-swap` funcionar.
+- [x] Releases com tag (uma tag `v*` publica no PyPI e no GitHub).
+- [ ] Changelog.
 - [ ] Documentar o formato do arquivo de `export` e o schema do `--json` (`schemaVersion: 1`) como contrato estável.
 - [ ] Autocompletar do shell.
 - [ ] Guia de contribuição e templates de issue.

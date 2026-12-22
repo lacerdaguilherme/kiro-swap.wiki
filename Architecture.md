@@ -16,6 +16,10 @@ kiro-cli 3.13.0 keeps everything in one SQLite file, `~/.local/share/kiro-cli/da
 
 `kswap login` never touches the live login: it runs `kiro-cli login` with `XDG_DATA_HOME` pointing at a fresh private directory, then captures the account rows from there.
 
+## `run`: one account in one process (experimental)
+
+`kswap run` starts kiro-cli with `XDG_DATA_HOME` pointing at a profile of that account (`profiles/<id>/xdg`), so the live login is not touched. When the child ends, a renewed token is written back to the account's slot. The account that holds the live login runs on the live login, never on a copy, and a lock inherited by kiro-cli makes `switch`, `remove`, `purge` and `auto` refuse an account while a run is using it. Details and open points: [README](https://github.com/lacerdaguilherme/kiro-swap#experimental-run-map-and-unmap).
+
 ## Where kswap keeps its data
 
 ```
@@ -27,6 +31,8 @@ kiro-cli 3.13.0 keeps everything in one SQLite file, `~/.local/share/kiro-cli/da
 ├── cache/usage.json             last credit reading per account
 ├── settings.json                kswap config
 ├── scratch/                     temporary login profiles (0700)
+├── profiles/<id>/               one kiro-cli profile per account used by `run`
+├── maps.json                    directory → account, for `run`
 └── .lock
 ```
 
@@ -39,6 +45,8 @@ kiro-cli 3.13.0 keeps everything in one SQLite file, `~/.local/share/kiro-cli/da
 | `ownership` | who owns a login (fingerprint, e-mail + start URL, token digest) |
 | `kirodb` | read and replace the account rows; backups; refuse to write through a symlink |
 | `kirocli` | find the real kiro-cli, `whoami`, `/usage`, running PIDs; always runs it in a private directory with a clean environment |
+| `autoswitch` | `kswap auto`: check, decide, switch, cooldown |
+| `runs`, `pathmap` | `run`, its profiles and locks; `map` and `unmap` |
 | `login` | `kswap login` in a temporary profile; cleans up on SIGTERM/SIGHUP |
 | `usage`, `strategy` | read `/usage`, cache it; `rotate`, `best`, `next-available` |
 | `listing`, `printer`, `json_output` | `list` and `status`, as a table or JSON |
@@ -72,6 +80,10 @@ O kiro-cli 3.13.0 guarda tudo em um arquivo SQLite, `~/.local/share/kiro-cli/dat
 7. Se o login vivo não tem dono, o kswap recusa; com `--force` ele guarda o login em `kswap unclaimed` antes, então nada se perde.
 
 O `kswap login` nunca toca o login vivo: ele roda `kiro-cli login` com `XDG_DATA_HOME` apontando para um diretório privado novo e captura as linhas de conta de lá.
+
+## `run`: uma conta em um processo (experimental)
+
+O `kswap run` inicia o kiro-cli com `XDG_DATA_HOME` apontando para um perfil daquela conta (`profiles/<id>/xdg`), então o login vivo não é tocado. Quando o processo termina, um token renovado volta para o slot da conta. A conta que detém o login vivo roda no login vivo, nunca em cópia, e um lock herdado pelo kiro-cli faz `switch`, `remove`, `purge` e `auto` recusarem a conta enquanto um run a usa. Detalhes e pontos em aberto: [README](https://github.com/lacerdaguilherme/kiro-swap/blob/main/README.pt-BR.md#experimental-run-map-e-unmap).
 
 ## Módulos e regras de segurança
 

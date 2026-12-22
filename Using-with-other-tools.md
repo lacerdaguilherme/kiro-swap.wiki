@@ -2,7 +2,7 @@
 
 ## Scripts and agents (Claude Code, Claude Desktop, CI)
 
-`list`, `status` and `switch` accept `--json`. The output has `schemaVersion: 1`.
+`list`, `status`, `switch` and `auto` accept `--json`. The output has `schemaVersion: 1`.
 
 ```bash
 kswap list --json                       # accounts, usage, which one is active
@@ -22,7 +22,14 @@ Measured on kiro-cli 3.13.0 with real accounts:
 | exhausted | exit code `1`; stderr: `Error: You've reached your monthly usage limit. ... (code -32000): {"errorType":"UsageLimitReachedError", ...}` |
 | with credit | exit code `0` |
 
-`kswap run` will automate the next recipe (see the [To-do](To-do)). Until then, a wrapper like this works. It runs the prompt, and if the account is exhausted it switches to the account with the most credits and runs the **same prompt again** from the start (continuing the interrupted work is not measured yet):
+To switch before or when the active account runs out, keep `kswap auto` running in a terminal (or call `kswap auto --once` before a job):
+
+```bash
+kswap auto                                 # check every 60 s, switch at the limit (default 99% used)
+kswap config set autoswitch.threshold 95   # change the default limit
+```
+
+`auto` does not repeat a command that already failed. For that, a wrapper like this works. It runs the prompt, and if the account is exhausted it switches to the account with the most credits and runs the **same prompt again** from the start (continuing the interrupted work is not measured yet):
 
 ```bash
 #!/usr/bin/env bash
@@ -42,6 +49,15 @@ exit "$rc"
 
 Save it as `kiro-with-fallback.sh`, make it executable, and call it like `./kiro-with-fallback.sh "your prompt"`. It prints the output only when the command ends (no streaming). It was tested end to end with an exhausted account active.
 
+## One account per terminal or project (experimental)
+
+```bash
+kswap run 2 -- chat                  # kiro-cli as account 2, in this process only
+kswap map 2 ~/work/project           # `kswap run -- chat` there uses account 2
+```
+
+The global login does not change. See [what is not proven yet](https://github.com/lacerdaguilherme/kiro-swap#experimental-run-map-and-unmap).
+
 ## Which account is active?
 
 ```bash
@@ -60,7 +76,7 @@ If the live login belongs to no saved account, `status` says `managed: false` an
 
 ## Scripts e agentes (Claude Code, Claude Desktop, CI)
 
-`list`, `status` e `switch` aceitam `--json`. A saída tem `schemaVersion: 1`.
+`list`, `status`, `switch` e `auto` aceitam `--json`. A saída tem `schemaVersion: 1`.
 
 ```bash
 kswap list --json                       # contas, uso, qual está ativa
@@ -80,7 +96,23 @@ Medido no kiro-cli 3.13.0 com contas reais:
 | esgotada | código de saída `1`; stderr: `Error: You've reached your monthly usage limit. ... (code -32000): {"errorType":"UsageLimitReachedError", ...}` |
 | com crédito | código de saída `0` |
 
-O `kswap run` vai automatizar a receita acima (veja o [To-do](To-do)). Até lá, o script da seção em inglês funciona: ele roda o prompt e, se a conta estiver esgotada, troca para a conta com mais crédito e roda o **mesmo prompt de novo**, do começo (continuar o trabalho interrompido ainda não foi medido). Ele só imprime a saída quando o comando termina (sem streaming) e foi testado de ponta a ponta com uma conta esgotada ativa.
+Para trocar antes ou quando a conta ativa esgotar, deixe o `kswap auto` rodando num terminal (ou chame `kswap auto --once` antes de um job):
+
+```bash
+kswap auto                                 # checa a cada 60 s e troca no limite (padrão 99% usado)
+kswap config set autoswitch.threshold 95   # muda o limite padrão
+```
+
+O `auto` não repete um comando que já falhou. Para isso, o script da seção em inglês funciona: ele roda o prompt e, se a conta estiver esgotada, troca para a conta com mais crédito e roda o **mesmo prompt de novo**, do começo (continuar o trabalho interrompido ainda não foi medido). Ele só imprime a saída quando o comando termina (sem streaming) e foi testado de ponta a ponta com uma conta esgotada ativa.
+
+## Uma conta por terminal ou projeto (experimental)
+
+```bash
+kswap run 2 -- chat                  # kiro-cli como a conta 2, só neste processo
+kswap map 2 ~/work/project           # ali, `kswap run -- chat` usa a conta 2
+```
+
+O login global não muda. Veja [o que ainda não foi provado](https://github.com/lacerdaguilherme/kiro-swap/blob/main/README.pt-BR.md#experimental-run-map-e-unmap).
 
 ## Qual conta está ativa?
 
